@@ -1,0 +1,6 @@
+{
+  "name": "Do Everything API & MCP Server",
+  "description": "Self-hosted API and Model Context Protocol (MCP) server providing web scraping, data conversion, chart generation, memory vault, code execution, and network tools for AI agents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
