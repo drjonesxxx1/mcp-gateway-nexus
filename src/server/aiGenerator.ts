@@ -1,32 +1,5 @@
 import { MCPServerDefinition, ToolDefinition } from '../types.js';
-
-const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://10.30.20.128:11434';
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'gemma4:26b';
-
-async function callLocalModel(prompt: string): Promise<string> {
-  const res = await fetch(`${OLLAMA_HOST}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: OLLAMA_MODEL,
-      messages: [{ role: 'user', content: prompt }],
-      stream: false,
-      format: 'json',
-      keep_alive: '30m',
-      options: { num_predict: 4096, temperature: 0.2 },
-    }),
-    signal: AbortSignal.timeout(180000),
-  });
-  if (!res.ok) {
-    throw new Error(`Ollama HTTP ${res.status} (${res.statusText})`);
-  }
-  const data = await res.json();
-  let content = data?.message?.content || '';
-  if (!content) content = data?.message?.thinking || '';
-  content = content.trim();
-  if (!content) throw new Error('Empty response from local model');
-  return content;
-}
+import { callLocalModel } from './llmClient.js';
 
 export interface GeneratedMCPResponse {
   serverName: string;
@@ -83,7 +56,7 @@ Respond ONLY with valid JSON (no markdown ticks or commentary) matching this Typ
 
 Provide executable JavaScript code for customScript or accurate URL template for webhookConfig. Use fetch() if HTTP calls are needed inside customScript.`;
 
-    const rawText = await callLocalModel(systemPrompt);
+    const rawText = await callLocalModel(systemPrompt, { formatJson: true });
     const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(cleanJson);
     return parsed;

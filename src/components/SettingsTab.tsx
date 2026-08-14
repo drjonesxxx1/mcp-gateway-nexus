@@ -70,17 +70,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ stats }) => {
 
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">GEMINI_API_KEY</span>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                  stats?.hasGeminiKey ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                }`}
-              >
-                {stats?.hasGeminiKey ? 'ACTIVE & CONFIGURED' : 'USING HEURISTIC FALLBACK'}
+              <span className="text-xs font-semibold text-slate-700">LOCAL LLM (Ollama)</span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                {stats?.llmModel || 'gemma4:26b'}
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Required for web search synthesis, AI document summarization, and LLM classification. AI Studio injects this automatically from the Secrets panel.
+              Running on {stats?.llmHost || 'shadow-death (.128)'} via Ollama /api/chat. Powers web search synthesis, document summarization, and AI tool generation — no cloud API key required.
             </p>
           </div>
 

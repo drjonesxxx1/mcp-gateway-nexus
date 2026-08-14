@@ -150,7 +150,9 @@ export interface ServerStats {
   totalMCPServersCount: number;
   avgLatencyMs: number;
   memoryUsageMb: number;
-  hasGeminiKey: boolean;
+  llmProvider: string;
+  llmModel: string;
+  llmHost: string;
 }
 
 export interface AgentAutoSetupResponse {

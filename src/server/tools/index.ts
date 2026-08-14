@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { GoogleGenAI } from '@google/genai';
+import { callLocalModel } from '../llmClient.js';
 import { ToolDefinition, ToolExecutionResult } from '../../types.js';
 import { LOCAL_MODEL_TOOLS, executeLocalModelTool } from './localModelTools.js';
 
@@ -364,23 +364,18 @@ export async function executeTool(toolName: string, args: any): Promise<ToolExec
         break;
       }
 
-      // 2. WEB SEARCH GEMINI
+      // 2. WEB SEARCH (local LLM)
       case 'web_search_gemini': {
         const { query, detailLevel = 'detailed' } = args;
-        const apiKey = process.env.GEMINI_API_KEY;
-
-        if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-          const ai = new GoogleGenAI({ apiKey });
-          const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: `The user asks: "${query}". Provide a ${detailLevel} answer with facts, explanations, and structure.`,
-          });
+        try {
+          const answer = await callLocalModel(
+            `You are a web research assistant. The user asks: "${query}". Provide a ${detailLevel} answer with facts, explanations, and structure. Respond in Markdown.`,
+          );
           contentType = 'markdown';
-          resultData = response.text || 'No response generated.';
-        } else {
-          // Fallback when no key provided
+          resultData = answer || 'No response generated.';
+        } catch {
           contentType = 'markdown';
-          resultData = `### Search Synthesis for: "${query}"\n\n*(Note: GEMINI_API_KEY is not configured in .env. Showing structured query response)*\n\n- **Query Topic:** ${query}\n- **Analysis Level:** ${detailLevel}\n- **Status:** Server ready for live Gemini AI web synthesis once GEMINI_API_KEY is set in Settings.`;
+          resultData = `### Search Synthesis for: "${query}"\n\n*(Note: local LLM unreachable — showing structured query response)*\n\n- **Query Topic:** ${query}\n- **Analysis Level:** ${detailLevel}\n- **Status:** Local model (${'gemma4:26b'}) on shadow-death unavailable.`;
         }
         break;
       }
@@ -909,32 +904,27 @@ export async function executeTool(toolName: string, args: any): Promise<ToolExec
         break;
       }
 
-      // 17. TEXT SUMMARIZE & CLASSIFY
+      // 17. TEXT SUMMARIZE & CLASSIFY (local LLM)
       case 'text_summarize_classify': {
         const { text, task = 'all' } = args;
-        const apiKey = process.env.GEMINI_API_KEY;
 
-        if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-          const ai = new GoogleGenAI({ apiKey });
-          const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: `Perform task "${task}" on the following text:
-            "${text}"
-            Return a structured response with key takeaways, sentiment (positive/neutral/negative), and extracted entities.`,
-          });
-          resultData = response.text;
+        try {
+          const summary = await callLocalModel(
+            `Perform task "${task}" on the following text:\n"${text}"\nReturn a structured response with key takeaways, sentiment (positive/neutral/negative), and extracted entities.`,
+          );
+          resultData = summary;
           contentType = 'markdown';
-        } else {
+        } catch {
           // Heuristic summarizer
           const words = text.split(/\s+/);
           const sentences = text.split(/[.!?]+/).filter((s: string) => s.trim().length > 0);
-          const summary = sentences.slice(0, 3).join('. ') + '.';
+          const summaryText = sentences.slice(0, 3).join('. ') + '.';
 
           resultData = {
             task,
             wordCount: words.length,
             sentenceCount: sentences.length,
-            summary,
+            summary: summaryText,
             sentiment: text.toLowerCase().includes('great') || text.toLowerCase().includes('excellent') ? 'POSITIVE' : 'NEUTRAL',
             extractedKeywords: [...new Set(words.filter((w: string) => w.length > 6))].slice(0, 8),
           };
