@@ -1872,6 +1872,20 @@ class MCPRegistryManager {
     lastError?: string;
   }> = new Map();
 
+  // Recent execution stream (ring buffer, capped)
+  private recentExecutions: Array<{
+    toolName: string;
+    serverName: string;
+    category: string;
+    durationMs: number;
+    success: boolean;
+    timestamp: string;
+    error?: string;
+  }> = [];
+
+  // Traffic bucketed by hour for time-series charting
+  private trafficByHour: Map<string, { hour: string; count: number; success: number; errors: number; totalLatencyMs: number }> = new Map();
+
   // Record tool execution in the MCP router stats
   public recordUsage(toolName: string, serverId: string, serverName: string, category: string, durationMs: number, success: boolean, error?: string) {
     const existing = this.toolMetrics.get(toolName) || {
@@ -1895,6 +1909,26 @@ class MCPRegistryManager {
     existing.totalDurationMs += durationMs;
     existing.lastExecutedAt = new Date().toISOString();
     this.toolMetrics.set(toolName, existing);
+
+    // Recent execution stream (ring buffer, cap 100)
+    this.recentExecutions.unshift({
+      toolName,
+      serverName,
+      category,
+      durationMs,
+      success,
+      timestamp: new Date().toISOString(),
+      error,
+    });
+    if (this.recentExecutions.length > 100) this.recentExecutions.pop();
+
+    // Traffic bucketed by hour
+    const hour = new Date().toISOString().slice(0, 13) + ':00';
+    const bucket = this.trafficByHour.get(hour) || { hour, count: 0, success: 0, errors: 0, totalLatencyMs: 0 };
+    bucket.count++;
+    if (success) bucket.success++; else bucket.errors++;
+    bucket.totalLatencyMs += durationMs;
+    this.trafficByHour.set(hour, bucket);
   }
 
   // Get complete Router Usage Report
@@ -1928,12 +1962,40 @@ class MCPRegistryManager {
     const totalDuration = list.reduce((acc, m) => acc + m.totalDurationMs, 0);
     const avgLatencyMs = totalRoutedCalls > 0 ? Math.round(totalDuration / totalRoutedCalls) : 0;
 
+    // Category rollup
+    const catMap = new Map<string, { category: string; totalCalls: number; successCount: number; errorCount: number }>();
+    for (const m of list) {
+      const c = catMap.get(m.category) || { category: m.category, totalCalls: 0, successCount: 0, errorCount: 0 };
+      c.totalCalls += m.totalCalls; c.successCount += m.successCount; c.errorCount += m.errorCount;
+      catMap.set(m.category, c);
+    }
+
+    // Server rollup
+    const srvMap = new Map<string, { serverName: string; totalCalls: number; successCount: number; errorCount: number; totalDurationMs: number }>();
+    for (const m of list) {
+      const s = srvMap.get(m.serverName) || { serverName: m.serverName, totalCalls: 0, successCount: 0, errorCount: 0, totalDurationMs: 0 };
+      s.totalCalls += m.totalCalls; s.successCount += m.successCount; s.errorCount += m.errorCount; s.totalDurationMs += m.totalDurationMs;
+      srvMap.set(m.serverName, s);
+    }
+
+    const serverBreakdown = Array.from(srvMap.values())
+      .map(s => ({ ...s, avgLatencyMs: s.totalCalls > 0 ? Math.round(s.totalDurationMs / s.totalCalls) : 0 }))
+      .sort((a, b) => b.totalCalls - a.totalCalls);
+
+    const trafficByHour = Array.from(this.trafficByHour.values())
+      .sort((a, b) => a.hour.localeCompare(b.hour))
+      .map(b => ({ ...b, avgLatencyMs: b.count > 0 ? Math.round(b.totalLatencyMs / b.count) : 0 }));
+
     return {
       totalRoutedCalls,
       totalSuccess,
       totalErrors,
       avgLatencyMs,
       toolMetrics: list.sort((a, b) => b.totalCalls - a.totalCalls),
+      recentExecutions: this.recentExecutions.slice(0, 50),
+      trafficByHour,
+      categoryBreakdown: Array.from(catMap.values()).sort((a, b) => b.totalCalls - a.totalCalls),
+      serverBreakdown,
     };
   }
 

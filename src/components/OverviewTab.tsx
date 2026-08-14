@@ -101,7 +101,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ stats, setActiveTab })
             <Wrench className="h-4 w-4 text-sky-500" />
           </div>
           <div className="flex items-baseline space-x-2">
-            <span className="text-xl sm:text-2xl font-bold text-slate-900">{stats?.registeredToolsCount || 19}</span>
+            <span className="text-xl sm:text-2xl font-bold text-slate-900">{stats?.registeredToolsCount || 0}</span>
             <span className="text-xs text-slate-500 font-mono">Active Tools</span>
           </div>
           <p className="text-xs text-slate-500">Web, Code, Data, Media, Memory</p>
