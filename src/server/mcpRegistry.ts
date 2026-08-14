@@ -106,8 +106,8 @@ class MCPRegistryManager {
       enabled: true,
       roadSign: {
         isRoadSign: true,
-        signpostTitle: 'LOCAL OLLAMA GPU WORKSTATION (localhost:11434)',
-        targetHostLocation: 'http://localhost:11434',
+        signpostTitle: 'LOCAL OLLAMA GPU WORKSTATION (shadow-death:11434)',
+        targetHostLocation: 'http://10.30.20.128:11434',
         directionsInstructions: 'Connects directly to your local Ollama instance on port 11434. Start with: ollama serve',
         osPlatform: 'docker',
       },
