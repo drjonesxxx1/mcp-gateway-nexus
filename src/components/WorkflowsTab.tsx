@@ -27,10 +27,28 @@ export const WorkflowsTab: React.FC = () => {
   const [workflows, setWorkflows] = useState<MCPWorkflow[]>([]);
   const [loading, setLoading] = useState(true);
   const [executingId, setExecutingId] = useState<string | null>(null);
-  const [inputsJson, setInputsJson] = useState<Record<string, string>>({
-    'wf-preset-summarize-slack': '{"url": "https://en.wikipedia.org/wiki/Model_Context_Protocol"}',
-  });
+  const [inputsJson, setInputsJson] = useState<Record<string, string>>({});
   const [executionResult, setExecutionResult] = useState<any | null>(null);
+
+  // Derive example input keys from a workflow's {{input.X}} references.
+  const extractInputKeys = (wf: MCPWorkflow): string[] => {
+    const keys = new Set<string>();
+    for (const step of wf.steps) {
+      const raw = JSON.stringify(step.argsTemplate);
+      const re = /\{\{input\.([a-zA-Z0-9_]+)\}\}/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) keys.add(m[1]);
+    }
+    return Array.from(keys);
+  };
+
+  const defaultInputFor = (wf: MCPWorkflow): string => {
+    const keys = extractInputKeys(wf);
+    if (keys.length === 0) return '{}';
+    const obj: Record<string, string> = {};
+    for (const k of keys) obj[k] = '';
+    return JSON.stringify(obj, null, 2);
+  };
 
   const fetchWorkflows = async () => {
     setLoading(true);
@@ -177,7 +195,7 @@ export const WorkflowsTab: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700">Pipeline Input JSON Arguments:</label>
                 <input
                   type="text"
-                  value={inputsJson[wf.id] || '{"url": "https://en.wikipedia.org/wiki/Model_Context_Protocol"}'}
+                  value={inputsJson[wf.id] ?? defaultInputFor(wf)}
                   onChange={(e) => setInputsJson({ ...inputsJson, [wf.id]: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
