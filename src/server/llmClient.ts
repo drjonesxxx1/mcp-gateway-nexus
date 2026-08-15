@@ -1,6 +1,6 @@
 // Shared local-LLM client — Ollama on shadow-death (.128).
 // Single source of truth for host/model across the whole app.
-export const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://10.30.20.128:11434';
+export const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
 export const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'gemma4:26b';
 
 export interface LocalModelOptions {

@@ -60,7 +60,7 @@ export const RoadSignModal: React.FC<RoadSignModalProps> = ({
       }));
     }
     return [
-      { id: 'cred-1', key: 'Authorization', value: 'Bearer win_mcp_sec_9941a8', isSecret: true },
+      { id: 'cred-1', key: 'Authorization', value: 'Bearer YOUR_BEARER_TOKEN', isSecret: true },
       { id: 'cred-2', key: 'X-Client-Origin', value: 'DoEverythingMCP-Nexus', isSecret: false },
     ];
   });
@@ -355,7 +355,7 @@ export const RoadSignModal: React.FC<RoadSignModalProps> = ({
                         type={isRevealed ? 'text' : 'password'}
                         value={cred.value}
                         onChange={(e) => handleUpdateCredential(cred.id, 'value', e.target.value)}
-                        placeholder="Token / Secret Value (e.g. Bearer win_mcp_sec_9941a8)"
+                        placeholder="Token / Secret Value (e.g. Bearer YOUR_BEARER_TOKEN)"
                         className="w-full px-3 py-2 pr-9 bg-slate-800 text-slate-200 rounded-xl border border-slate-700 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-amber-400"
                       />
                       <button

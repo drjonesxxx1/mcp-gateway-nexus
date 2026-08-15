@@ -93,7 +93,7 @@ return { svg, dataUri: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg) };`,
   targetHostLocation: 'http://192.168.1.150:8000/mcp',
   directionsInstructions: 'Access local Windows tools with auto-injected Bearer token',
   credentialKeys: {
-    'Authorization': 'Bearer win_mcp_sec_9941a8',
+    'Authorization': 'Bearer YOUR_BEARER_TOKEN',
     'X-Client-Origin': 'DoEverythingMCP-Nexus'
   }
 }`,

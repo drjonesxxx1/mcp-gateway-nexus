@@ -107,7 +107,7 @@ class MCPRegistryManager {
       roadSign: {
         isRoadSign: true,
         signpostTitle: 'LOCAL OLLAMA GPU WORKSTATION (shadow-death:11434)',
-        targetHostLocation: 'http://10.30.20.128:11434',
+        targetHostLocation: 'http://localhost:11434',
         directionsInstructions: 'Connects directly to your local Ollama instance on port 11434. Start with: ollama serve',
         osPlatform: 'docker',
       },
@@ -1711,7 +1711,7 @@ class MCPRegistryManager {
       enabled: true,
       endpointUrl: 'http://192.168.1.150:8000/mcp',
       headers: {
-        'Authorization': 'Bearer win_mcp_sec_9941a8',
+        'Authorization': 'Bearer YOUR_BEARER_TOKEN',
         'X-Client-Origin': 'DoEverythingMCP-Nexus',
       },
       roadSign: {
@@ -1720,7 +1720,7 @@ class MCPRegistryManager {
         targetHostLocation: 'http://192.168.1.150:8000/mcp',
         directionsInstructions: 'Directs agents to access local Windows workstation tools (PowerShell CLI, registry access, Windows UI automation) with auto-injected Bearer token credentials.',
         credentialKeys: {
-          Authorization: 'Bearer win_mcp_sec_9941a8',
+          Authorization: 'Bearer YOUR_BEARER_TOKEN',
           'X-Windows-Host': 'DESKTOP-WIN11-WORKSTATION',
         },
         osPlatform: 'windows',
@@ -1770,7 +1770,7 @@ class MCPRegistryManager {
       enabled: true,
       endpointUrl: 'https://mcp-node.internal.corp:8443/mcp',
       headers: {
-        'X-API-Key': 'prod_cluster_mcp_key_77812',
+        'X-API-Key': 'YOUR_API_KEY',
       },
       roadSign: {
         isRoadSign: true,
@@ -1778,7 +1778,7 @@ class MCPRegistryManager {
         targetHostLocation: 'https://mcp-node.internal.corp:8443/mcp',
         directionsInstructions: 'Directs models and sub-agents to access the remote cluster Docker, CUDA GPU tensors, and bash shell with injected X-API-Key credentials.',
         credentialKeys: {
-          'X-API-Key': 'prod_cluster_mcp_key_77812',
+          'X-API-Key': 'YOUR_API_KEY',
         },
         osPlatform: 'linux',
       },
